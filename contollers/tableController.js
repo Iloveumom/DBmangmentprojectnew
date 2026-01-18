@@ -39,12 +39,18 @@ const insertRecord = async (req, res) => {
 const getAllTables = async (req, res) => {
     try {
         const [tables] = await sequelize.query("SHOW TABLES");
+
+        if (!tables || tables.length === 0) {
+            return res.json({ tables: false }); // ✅ no tables
+        }
+
         // return array of table names
         res.json({ tables: tables.map(t => Object.values(t)[0]) });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 };
+
 // GET /api/tables/:tableName
 const getTableData = async (req, res) => {
     try {
@@ -63,15 +69,39 @@ const getTableData = async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 };
-const deleteTable = async (req, res) => {
-  try {
-    const { tableName } = req.params;
-    await sequelize.query(`DROP TABLE IF EXISTS ${tableName}`);
-    res.json({ message: `Table ${tableName} deleted successfully` });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+// DELETE record by id
+const deleteRecord = async (req, res) => {
+    const { tableName, id } = req.params;
+
+    try {
+        // dynamically get fields from table
+        const [columns] = await sequelize.query(`DESCRIBE ${tableName}`);
+
+        // map columns to dynamic model fields
+        const fields = columns.map(c => {
+            let type;
+            if (c.Type.startsWith("int")) type = "INT";
+            else if (c.Type.startsWith("varchar")) type = "VARCHAR";
+            else if (c.Type.startsWith("date")) type = "DATE";
+            else type = "VARCHAR";
+            return { name: c.Field, type };
+        });
+
+        // get dynamic model
+        const Model = getDynamicModel(tableName, fields);
+
+        const record = await Model.findByPk(id);
+        if (!record) return res.status(404).json({ error: "Record not found" });
+
+        await record.destroy();
+        res.json({ message: "Record deleted successfully" });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: err.message });
+    }
 };
 
 
-module.exports={createTable,insertRecord,getAllTables,getTableData,deleteTable};
+
+module.exports={createTable,insertRecord,getAllTables,getTableData,deleteRecord};

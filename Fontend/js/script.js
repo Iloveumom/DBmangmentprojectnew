@@ -1,23 +1,40 @@
-let selectedTable="users";
+let selectedTable = ""; // default blank
 loadTables();
+
 async function loadTables() {
     try {
         const res = await axios.get("http://localhost:3000/api/tables");
         const tables = res.data.tables;
+
         const ul = document.querySelector(".sidebar ul");
         ul.innerHTML = "";
 
-        tables.forEach(t => {
-            const li = document.createElement("li");
-            li.className = "list-group-item";
-            li.textContent = t;
-            li.onclick = () => selectTable(t);
-           // if (t === selectedTable) li.classList.add("active");
-            ul.appendChild(li);
-        });
+        if (tables && tables.length > 0) {
+            // set selectedTable to first table if not already set
+            if (!selectedTable) selectedTable = tables[0];
 
-        // load first table data
-        selectTable(selectedTable);
+            tables.forEach(t => {
+                const li = document.createElement("li");
+                li.className = "list-group-item";
+                li.textContent = t;
+                li.onclick = () => selectTable(t);
+                if (t === selectedTable) li.classList.add("active"); // highlight
+                ul.appendChild(li);
+            });
+
+            // load first or selected table data
+            selectTable(selectedTable);
+
+        } else {
+            // no tables exist
+            selectedTable = "";
+            ul.innerHTML = "<li class='list-group-item text-muted'>No tables found</li>";
+
+            const thead = document.querySelector(".table thead tr");
+            const tbody = document.getElementById("tableBody");
+            thead.innerHTML = "";
+            tbody.innerHTML = "";
+        }
     } catch (err) {
         console.error(err);
     }
@@ -52,11 +69,21 @@ async function selectTable(tableName) {
         tbody.innerHTML = "";
         data.forEach(row => {
             const tr = document.createElement("tr");
-            columns.forEach(col => {
+                        columns.forEach(col => {
+                    const td = document.createElement("td");
+                    td.textContent = row[col] ?? "";
+                    tr.appendChild(td);
+                });
+
+                // Add delete button
                 const td = document.createElement("td");
-                td.textContent = row[col] ?? "";
+                const btn = document.createElement("button");
+                btn.className = "btn btn-danger btn-sm";
+                btn.textContent = "Delete";
+                btn.onclick = () => deleteRecord(row.id); // call deleteRecord with row id
+                td.appendChild(btn);
                 tr.appendChild(td);
-            });
+
             tbody.appendChild(tr);
         });
 
@@ -160,10 +187,22 @@ async function createTable() {
             document.getElementById("createTableModal")
         );
         modal.hide();
+        loadTables();
 
     } catch (err) {
         console.error(err);
         alert(err.response ? err.response.data.error : err.message);
     }
 }
+async function deleteRecord(id) {
+    if (!confirm("Are you sure you want to delete this record?")) return;
 
+    try {
+        await axios.delete(`http://localhost:3000/api/delete/${selectedTable}/${id}`);
+        alert("Record deleted successfully");
+        selectTable(selectedTable); // reload table
+    } catch (err) {
+        console.error(err.mee);
+        console.log(err.response ? err.response.data.error : err.message);
+    }
+}
