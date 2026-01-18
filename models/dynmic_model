@@ -1,0 +1,19 @@
+const { DataTypes } = require("sequelize");
+const sequelize = require("../utils/db_connection");
+
+const getDynamicModel = (tableName, fields) => {
+    let attributes = {};
+
+    fields.forEach(f => {
+        if (f.type === "INT") attributes[f.name] = DataTypes.INTEGER;
+        if (f.type === "VARCHAR") attributes[f.name] = DataTypes.STRING;
+        if (f.type === "DATE") attributes[f.name] = DataTypes.DATEONLY;
+    });
+
+    return sequelize.define(tableName, attributes, {
+        freezeTableName: true,
+        timestamps: true
+    });
+};
+
+module.exports = getDynamicModel;

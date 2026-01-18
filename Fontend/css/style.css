@@ -1,0 +1,57 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 240px;
+    background: #f2f2f2;
+    height: 100vh;
+    position: fixed;
+    padding: 15px;
+}
+
+.content {
+    margin-left: 260px;
+    padding: 20px;
+}
+
+.table-area {
+    margin-top: 20px;
+}
+
+/* Custom modal styling */
+.custom-modal {
+    padding: 10px;
+}
+
+.field-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.field-row input {
+    flex: 2;
+    padding: 6px;
+}
+
+.field-row select {
+    flex: 1;
+    padding: 6px;
+}
+
+.add-field {
+    color: #007bff;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.create-btn {
+    background: #ff7a00;
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 3px;
+}
